@@ -1,33 +1,19 @@
-import { APP_USER_ID } from "$lib/server/outline-env";
-import { prisma } from "$lib/utils/prisma-util";
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { PUBLIC_CACHE_HEADERS } from '$lib/server/cache-headers';
+import { db } from '$lib/server/with-timeout';
+import { getPrisma } from '$lib/utils/prisma-util';
 
+export async function load({ setHeaders }) {
+	const resume = await db(
+		getPrisma().resume.findFirst({
+			where: { isActive: true, userId: APP_USER_ID },
+			orderBy: { createdAt: 'desc' },
+			include: { AppMedia: true }
+		}),
+		'resume.active'
+	);
 
-export async function load() {
-    try {
+	setHeaders(PUBLIC_CACHE_HEADERS);
 
-        const resume = await prisma.resume.findFirst({
-            where: {
-                isActive: true,
-                userId: APP_USER_ID
-            },
-            orderBy: {
-                createdAt: 'desc'
-            },
-            include: {
-                AppMedia: true
-            }
-        })
-
-        return {
-            resume
-        }
-
-    } catch (error) {
-        
-        console.error("Error fetching resume:", error);
-
-        return {
-            resume: null
-        }
-    }
+	return { resume };
 }

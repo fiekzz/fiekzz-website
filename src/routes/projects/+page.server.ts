@@ -1,48 +1,39 @@
-import { APP_USER_ID } from "$lib/server/outline-env";
-import { prisma } from "$lib/utils/prisma-util";
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { PUBLIC_CACHE_HEADERS } from '$lib/server/cache-headers';
+import { db } from '$lib/server/with-timeout';
+import { getPrisma } from '$lib/utils/prisma-util';
 
-export async function load() {
+export async function load({ setHeaders }) {
+	const prisma = getPrisma();
 
-    try {
+	const [projects, skills] = await Promise.all([
+		db(
+			prisma.projects.findMany({
+				where: { userId: APP_USER_ID },
+				include: {
+					logo: true,
+					skills: {
+						include: {
+							logo: true,
+							skillsCategory: true,
+							markdown: true
+						}
+					},
+					links: true
+				}
+			}),
+			'projects.list'
+		),
+		db(
+			prisma.skills.findMany({
+				where: { userId: APP_USER_ID },
+				include: { markdown: true, logo: true }
+			}),
+			'projects.skills'
+		)
+	]);
 
-        const projects = await prisma.projects.findMany({
-            where: {
-                userId: APP_USER_ID
-            },
-            include: {
-                logo: true,
-                skills: {
-                    include: {
-                        logo: true,
-                        skillsCategory: true,
-                        markdown: true
-                    }
-                },
-                links: true
-            }
-        })
+	setHeaders(PUBLIC_CACHE_HEADERS);
 
-        const skills = await prisma.skills.findMany({
-            where: {
-                userId: APP_USER_ID
-            },
-            include: {
-                markdown: true,
-                logo: true
-            }
-        })
-
-        return {
-            projects,
-            skills
-        }
-
-    } catch (error) {
-        
-        return {
-            projects: [],
-            skills: []
-        }
-    }
-
+	return { projects, skills };
 }

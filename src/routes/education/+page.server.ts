@@ -1,30 +1,18 @@
-import { APP_USER_ID } from "$lib/server/outline-env";
-import { prisma } from "$lib/utils/prisma-util";
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { PUBLIC_CACHE_HEADERS } from '$lib/server/cache-headers';
+import { db } from '$lib/server/with-timeout';
+import { getPrisma } from '$lib/utils/prisma-util';
 
+export async function load({ setHeaders }) {
+	const education = await db(
+		getPrisma().education.findMany({
+			where: { userId: APP_USER_ID },
+			include: { logo: true }
+		}),
+		'education.list'
+	);
 
-export async function load() {
+	setHeaders(PUBLIC_CACHE_HEADERS);
 
-    try {
-
-        const education = await prisma.education.findMany({
-            where: {
-                userId: APP_USER_ID
-            },
-            include: {
-                logo: true
-            }
-        })
-
-        return {
-            education
-        }
-
-    } catch (error) {
-        
-        return {
-            education: []
-        }
-        
-    }
-
+	return { education };
 }
