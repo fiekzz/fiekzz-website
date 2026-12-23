@@ -21,7 +21,7 @@
 		</Muted>
 		<div class="mt-2 flex flex-row gap-2">
 			{#if !notFound}
-				<Button on:click={() => location.reload()}>Try again</Button>
+				<Button onclick={() => location.reload()}>Try again</Button>
 			{/if}
 			<a href={href('/')}>
 				<Button variant="outline">Go home</Button>

@@ -15,7 +15,7 @@
 	let { id, imageUrl, name }: ISkillBadge = $props()
 </script>
 
-<Tooltip openDelay={100}>
+<Tooltip delayDuration={100}>
 	<TooltipTrigger class="group">
 		<a href={href(`/skills/${id}`)}>
 			<Button size="icon" variant="outline">
