@@ -1,10 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { MarkdownContent } from '$lib/data/md/markdown-content.js';
 import { APP_USER_ID } from '$lib/server/outline-env';
+import { PUBLIC_CACHE_HEADERS } from '$lib/server/cache-headers';
 import { db } from '$lib/server/with-timeout';
-import { CACHE, getPrisma } from '$lib/utils/prisma-util';
+import { getPrisma } from '$lib/utils/prisma-util';
 
-export async function load({ params }) {
+export async function load({ params, setHeaders }) {
 	const prisma = getPrisma();
 	const skillId = params.slug;
 
@@ -12,24 +13,21 @@ export async function load({ params }) {
 		db(
 			prisma.skills.findFirst({
 				where: { id: skillId, userId: APP_USER_ID },
-				include: { markdown: true, logo: true, skillsCategory: true },
-				cacheStrategy: CACHE
+				include: { markdown: true, logo: true, skillsCategory: true }
 			}),
 			'skills.detail'
 		),
 		db(
 			prisma.experience.findMany({
 				where: { userId: APP_USER_ID, skills: { some: { id: skillId } } },
-				include: { skills: { include: { logo: true } }, logo: true },
-				cacheStrategy: CACHE
+				include: { skills: { include: { logo: true } }, logo: true }
 			}),
 			'skills.experiences'
 		),
 		db(
 			prisma.projects.findMany({
 				where: { userId: APP_USER_ID, skills: { some: { id: skillId } } },
-				include: { skills: { include: { logo: true } }, logo: true },
-				cacheStrategy: CACHE
+				include: { skills: { include: { logo: true } }, logo: true }
 			}),
 			'skills.projects'
 		)
@@ -39,6 +37,8 @@ export async function load({ params }) {
 
 	const url = skill.markdown?.mediaURL;
 	const markdownContent = url ? ((await new MarkdownContent(url).getContent()) ?? null) : null;
+
+	setHeaders(PUBLIC_CACHE_HEADERS);
 
 	return { skill, markdownContent, experiences, projects };
 }
