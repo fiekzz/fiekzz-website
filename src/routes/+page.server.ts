@@ -1,42 +1,28 @@
-import { APP_USER_ID } from "$lib/server/outline-env";
-import { prisma } from "$lib/utils/prisma-util";
-
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { db } from '$lib/server/with-timeout';
+import { CACHE, getPrisma } from '$lib/utils/prisma-util';
 
 export async function load() {
+	const prisma = getPrisma();
 
-    try {
+	const [skills, socialLinks] = await Promise.all([
+		db(
+			prisma.skills.findMany({
+				where: { userId: APP_USER_ID },
+				include: { logo: true },
+				cacheStrategy: CACHE
+			}),
+			'home.skills'
+		),
+		db(
+			prisma.socialLinks.findMany({
+				where: { userId: APP_USER_ID, enabled: true },
+				include: { AppMedia: true },
+				cacheStrategy: CACHE
+			}),
+			'home.socialLinks'
+		)
+	]);
 
-        const [skills, socialLinks] = await Promise.all([
-            prisma.skills.findMany({
-                where: {
-                    userId: APP_USER_ID
-                },
-                include: {
-                    logo: true
-                }
-            }),
-            prisma.socialLinks.findMany({
-                where: {
-                    userId: APP_USER_ID,
-                    enabled: true
-                },
-                include: {
-                    AppMedia: true
-                }
-            })
-        ])
-
-        return {
-            skills,
-            socialLinks
-        }
-
-    } catch (error) {
-
-        return {
-            skills: [],
-            socialLinks: []
-        }
-    }
-
+	return { skills, socialLinks };
 }

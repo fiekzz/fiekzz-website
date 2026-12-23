@@ -1,52 +1,27 @@
-import { extractOutlineDocId, fetchOutlineDocumentHtml } from '$lib/server/outline';
-import { APP_USER_ID, outlineConfig } from '$lib/server/outline-env';
-import { prisma } from '$lib/utils/prisma-util.js';
+import { error } from '@sveltejs/kit';
+import { streamOutlineHtml } from '$lib/server/outline-stream';
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { db } from '$lib/server/with-timeout';
+import { CACHE, getPrisma } from '$lib/utils/prisma-util';
 
 export async function load({ params }) {
+	const project = await db(
+		getPrisma().projects.findFirst({
+			where: { id: params.slug, userId: APP_USER_ID },
+			include: {
+				logo: true,
+				skills: { include: { logo: true } },
+				links: true
+			},
+			cacheStrategy: CACHE
+		}),
+		'projects.detail'
+	);
 
-	try {
+	if (!project) error(404, 'Not found');
 
-		const projectId = params.slug;
-
-		if (projectId) {
-
-			const project = await prisma.projects.findFirst({
-				where: {
-					id: projectId,
-					userId: APP_USER_ID
-				},
-				include: {
-					logo: true,
-					skills: {
-						include: {
-							logo: true
-						}
-					},
-					links: true
-				}
-			})
-
-			const outlineHtml = project?.outlineDocUrl
-				? fetchOutlineDocumentHtml(extractOutlineDocId(project.outlineDocUrl), outlineConfig)
-				: null;
-
-			return {
-				project,
-				outlineHtml
-			}
-		}
-
-		return {
-			project: null,
-			outlineHtml: null
-		}
-
-	} catch (error) {
-
-		return {
-			project: null,
-			outlineHtml: null
-		}
-	}
-
+	return {
+		project,
+		outlineHtml: streamOutlineHtml(project.outlineDocUrl, `projects/${project.id}`)
+	};
 }

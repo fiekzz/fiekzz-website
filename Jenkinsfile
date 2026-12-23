@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-// CI/CD for hidayahzai-content-editor
+// CI/CD for fiekzz-website (fiekzz.com and hidayahzai.fiekzz.com)
 //
 // Secrets come from Infisical (infisical.fiekzz.com) via a Machine Identity.
 // Every secret in Infisical is pushed to the Worker's runtime secrets
@@ -8,8 +8,6 @@
 // truth - see the "Sync secrets to Cloudflare" stage for why that's a
 // separate step from just running the build under `infisical run`.
 // Deploys go to Cloudflare Workers via `wrangler deploy`.
-//
-// Setup instructions: docs/ci-cd.md
 
 pipeline {
 	agent any

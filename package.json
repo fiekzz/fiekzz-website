@@ -1,5 +1,5 @@
 {
-	"name": "slick-portfolio-svelte-5",
+	"name": "fiekzz-website",
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
@@ -14,9 +14,7 @@
 	"devDependencies": {
 		"@iconify-json/carbon": "^1.2.4",
 		"@riadh-adrani/utils": "^1.0.0",
-		"@sveltejs/adapter-auto": "^3.0.0",
 		"@sveltejs/adapter-cloudflare": "^7.2.9",
-		"@sveltejs/adapter-static": "^3.0.6",
 		"@sveltejs/kit": "^2.46.2",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
 		"@types/eslint": "^9.6.0",
@@ -32,7 +30,6 @@
 		"eslint-config-prettier": "^9.1.0",
 		"eslint-plugin-svelte": "^2.36.0",
 		"globals": "^15.0.0",
-		"install": "^0.13.0",
 		"lucide-svelte": "^0.460.1",
 		"marked-gfm-heading-id": "^4.1.1",
 		"marked-mangle": "^1.1.10",

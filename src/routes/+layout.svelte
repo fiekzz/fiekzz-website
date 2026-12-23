@@ -6,10 +6,15 @@
 	import { ModeWatcher } from 'mode-watcher';
 
 	let { children, data } = $props();
+
+	let siteName = $derived(data.siteSettings?.brandName || 'Portfolio');
+	let description = $derived(data.siteSettings?.heroDescription || `${siteName} - portfolio website`);
 </script>
 
 <svelte:head>
-	<meta name="description" content="Fiekzz's Portfolio Website" />
+	<meta name="description" content={description} />
+	<meta property="og:site_name" content={siteName} />
+	<meta property="og:description" content={description} />
 </svelte:head>
 
 <ModeWatcher />

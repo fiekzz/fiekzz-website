@@ -1,103 +1,44 @@
-// import SkillsData from '$lib/data/skills';
-
+import { error } from '@sveltejs/kit';
 import { MarkdownContent } from '$lib/data/md/markdown-content.js';
 import { APP_USER_ID } from '$lib/server/outline-env';
-import { prisma } from '$lib/utils/prisma-util.js';
-
-// export function load({ params }: { params: Record<string, string> }) {
-// 	if (params.slug) {
-// 		const item = SkillsData.items.find((item) => {
-// 			return item.slug === params.slug;
-// 		});
-
-// 		return { item };
-// 	}
-// }
+import { db } from '$lib/server/with-timeout';
+import { CACHE, getPrisma } from '$lib/utils/prisma-util';
 
 export async function load({ params }) {
+	const prisma = getPrisma();
+	const skillId = params.slug;
 
-	try {
-		
-		const skillId = params.slug;
+	const [skill, experiences, projects] = await Promise.all([
+		db(
+			prisma.skills.findFirst({
+				where: { id: skillId, userId: APP_USER_ID },
+				include: { markdown: true, logo: true, skillsCategory: true },
+				cacheStrategy: CACHE
+			}),
+			'skills.detail'
+		),
+		db(
+			prisma.experience.findMany({
+				where: { userId: APP_USER_ID, skills: { some: { id: skillId } } },
+				include: { skills: { include: { logo: true } }, logo: true },
+				cacheStrategy: CACHE
+			}),
+			'skills.experiences'
+		),
+		db(
+			prisma.projects.findMany({
+				where: { userId: APP_USER_ID, skills: { some: { id: skillId } } },
+				include: { skills: { include: { logo: true } }, logo: true },
+				cacheStrategy: CACHE
+			}),
+			'skills.projects'
+		)
+	]);
 
-		if (skillId) {
+	if (!skill) error(404, 'Not found');
 
-			const skill = await prisma.skills.findFirst({
-				where: {
-					id: skillId,
-					userId: APP_USER_ID
-				},
-				include: {
-					markdown: true,
-					logo: true,
-					skillsCategory: true,
-				}
-			})
+	const url = skill.markdown?.mediaURL;
+	const markdownContent = url ? ((await new MarkdownContent(url).getContent()) ?? null) : null;
 
-			const experiences = await prisma.experience.findMany({
-				where: {
-					userId: APP_USER_ID
-				},
-				include: {
-					skills: {
-						include: {
-							logo: true
-						}
-					},
-					logo: true
-				}
-			})
-
-			const projects = await prisma.projects.findMany({
-				where: {
-					userId: APP_USER_ID
-				},
-				include: {
-					skills: {
-						include: {
-							logo: true
-						}
-					},
-					logo: true
-				}
-			})
-
-			const url = skill?.markdown?.mediaURL
-
-			if (url) {
-				const markdownContent = await new MarkdownContent(url).getContent();
-				return {
-					skill,
-					markdownContent: markdownContent ?? null,
-					experiences,
-					projects
-				}
-			}
-
-			return {
-				skill,
-				experiences,
-				projects,
-				markdownContent: null
-			}
-
-		}
-
-		return {
-			skill: null,
-			experiences: [],
-			projects: [],
-			markdownContent: null
-		}
-
-	} catch (error) {
-		console.error(error);
-		return {
-			skill: null,
-			experiences: [],
-			projects: [],
-			markdownContent: null
-		}
-	}
-
+	return { skill, markdownContent, experiences, projects };
 }
