@@ -173,27 +173,19 @@ pipeline {
 		//
 		//     stage('Format check') { steps { sh 'bun run lint' } }
 
-		// Non-blocking: the svelte-check errors predate this pipeline, and some
-		// are real (prisma.posts / prisma.assets are not models in
-		// schema.prisma, so those calls throw at runtime). Kept as a visible
-		// UNSTABLE marker rather than a gate. Drop the catchError to make it
-		// blocking once the count is at zero.
-		//
 		// Runs under `infisical run` because env-manager.ts imports from
 		// $env/static/private, which must resolve for svelte-check to load.
 		stage('Type check') {
 			steps {
-				catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
-					sh '''
-						set -eu
-						infisical run \
-							--projectId="$INFISICAL_PROJECT_ID" \
-							--env="$INFISICAL_ENV_SLUG" \
-							--path="$INFISICAL_SECRET_PATH" \
-							--domain="$INFISICAL_API_URL" \
-							-- bun run check
-					'''
-				}
+				sh '''
+					set -eu
+					infisical run \
+						--projectId="$INFISICAL_PROJECT_ID" \
+						--env="$INFISICAL_ENV_SLUG" \
+						--path="$INFISICAL_SECRET_PATH" \
+						--domain="$INFISICAL_API_URL" \
+						-- bun run check
+				'''
 			}
 		}
 

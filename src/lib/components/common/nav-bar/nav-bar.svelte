@@ -60,7 +60,7 @@
 		{/each}
 	</div>
 	<div class="hidden flex-row items-center justify-end gap-2 sm:flex sm:flex-1">
-		<Button variant="ghost" class="text-xl" on:click={toggleMode}>
+		<Button variant="ghost" class="text-xl" onclick={toggleMode}>
 			<Icon icon={isDarkMode ? 'i-carbon-moon' : 'i-carbon-sun'} />
 		</Button>
 	</div>
@@ -97,7 +97,7 @@
 					<Button
 						class="flex w-full flex-row items-center justify-start gap-2"
 						variant="ghost"
-						on:click={toggleMode}
+						onclick={toggleMode}
 					>
 						<Icon icon={isDarkMode ? 'i-carbon-moon' : 'i-carbon-sun'} className="text-xl" />
 						<div>{isDarkMode ? 'Dark' : 'Light'}</div>

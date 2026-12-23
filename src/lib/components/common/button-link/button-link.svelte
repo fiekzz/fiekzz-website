@@ -8,7 +8,7 @@
 </script>
 
 <a href={link.to} target={link.newTab ? '_blank' : undefined}>
-	<Tooltip openDelay={300}>
+	<Tooltip delayDuration={300}>
 		<TooltipTrigger>
 			<Button size="icon" variant="outline">
 				<Icon icon="i-carbon-link" />

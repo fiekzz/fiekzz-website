@@ -38,7 +38,7 @@
 		</Avatar>
 		<div class="flex flex-col gap-4">
 			<CardTitle>{it.degree}</CardTitle>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<Icon icon="i-carbon-location" />
@@ -47,7 +47,7 @@
 				</TooltipTrigger>
 				<TooltipContent>Location</TooltipContent>
 			</Tooltip>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<Icon icon="i-carbon-calendar" />
@@ -56,7 +56,7 @@
 				</TooltipTrigger>
 				<TooltipContent>Date range</TooltipContent>
 			</Tooltip>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<!-- <Icon icon="i-carbon-calendar" /> -->
@@ -66,14 +66,14 @@
 				</TooltipTrigger>
 				<TooltipContent>Date range</TooltipContent>
 			</Tooltip>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<Icon icon="i-carbon-time" />
 						<div>{exactDuration}</div>
 					</Muted>
-					<TooltipContent side="bottom">Exact duration</TooltipContent>
 				</TooltipTrigger>
+				<TooltipContent side="bottom">Exact duration</TooltipContent>
 			</Tooltip>
 			<div class="py-2 text-sm text-muted-foreground">{ellipsify(it.shortDescription, 150)}</div>
 			<div class="flex flex-row flex-wrap gap-2">
