@@ -60,12 +60,7 @@
 		{/each}
 	</div>
 	<div class="hidden flex-row items-center justify-end gap-2 sm:flex sm:flex-1">
-		<!-- <a href={href('/search')}>
-			<Button variant="ghost" class="text-xl">
-				<Icon icon="i-carbon-search" />
-			</Button>
-		</a> -->
-		<Button variant="ghost" class="text-xl" on:click={toggleMode}>
+		<Button variant="ghost" class="text-xl" onclick={toggleMode}>
 			<Icon icon={isDarkMode ? 'i-carbon-moon' : 'i-carbon-sun'} />
 		</Button>
 	</div>
@@ -99,19 +94,10 @@
 						</DialogClose>
 					{/each}
 					<Separator />
-					<DialogClose>
-						<a href={href('/search')} class="w-full">
-							<Button class="flex w-full flex-row items-center justify-start gap-2" variant="ghost">
-								<Icon icon={'i-carbon-search'} className="text-xl" />
-								<div>Search</div>
-							</Button>
-						</a>
-					</DialogClose>
-					<Separator />
 					<Button
 						class="flex w-full flex-row items-center justify-start gap-2"
 						variant="ghost"
-						on:click={toggleMode}
+						onclick={toggleMode}
 					>
 						<Icon icon={isDarkMode ? 'i-carbon-moon' : 'i-carbon-sun'} className="text-xl" />
 						<div>{isDarkMode ? 'Dark' : 'Light'}</div>

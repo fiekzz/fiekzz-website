@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-// CI/CD for hidayahzai-content-editor
+// CI/CD for fiekzz-website (fiekzz.com and hidayahzai.fiekzz.com)
 //
 // Secrets come from Infisical (infisical.fiekzz.com) via a Machine Identity.
 // Every secret in Infisical is pushed to the Worker's runtime secrets
@@ -8,8 +8,6 @@
 // truth - see the "Sync secrets to Cloudflare" stage for why that's a
 // separate step from just running the build under `infisical run`.
 // Deploys go to Cloudflare Workers via `wrangler deploy`.
-//
-// Setup instructions: docs/ci-cd.md
 
 pipeline {
 	agent any
@@ -175,27 +173,19 @@ pipeline {
 		//
 		//     stage('Format check') { steps { sh 'bun run lint' } }
 
-		// Non-blocking: the svelte-check errors predate this pipeline, and some
-		// are real (prisma.posts / prisma.assets are not models in
-		// schema.prisma, so those calls throw at runtime). Kept as a visible
-		// UNSTABLE marker rather than a gate. Drop the catchError to make it
-		// blocking once the count is at zero.
-		//
 		// Runs under `infisical run` because env-manager.ts imports from
 		// $env/static/private, which must resolve for svelte-check to load.
 		stage('Type check') {
 			steps {
-				catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
-					sh '''
-						set -eu
-						infisical run \
-							--projectId="$INFISICAL_PROJECT_ID" \
-							--env="$INFISICAL_ENV_SLUG" \
-							--path="$INFISICAL_SECRET_PATH" \
-							--domain="$INFISICAL_API_URL" \
-							-- bun run check
-					'''
-				}
+				sh '''
+					set -eu
+					infisical run \
+						--projectId="$INFISICAL_PROJECT_ID" \
+						--env="$INFISICAL_ENV_SLUG" \
+						--path="$INFISICAL_SECRET_PATH" \
+						--domain="$INFISICAL_API_URL" \
+						-- bun run check
+				'''
 			}
 		}
 
@@ -264,7 +254,7 @@ pipeline {
 			}
 			steps {
 				// `wrangler deploy` runs wrangler.toml's [build] command
-				// (`prisma generate --no-engine && vite build`) itself, so this
+				// (`svelte-kit sync && prisma generate && vite build`) itself, so this
 				// single command builds and ships. Running it under `infisical run`
 				// is what makes $env/static/private resolve at build time.
 				sh '''

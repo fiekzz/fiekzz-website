@@ -1,41 +1,28 @@
-import { APP_USER_ID } from "$lib/server/outline-env";
-import { prisma } from "$lib/utils/prisma-util";
+import { APP_USER_ID } from '$lib/server/outline-env';
+import { PUBLIC_CACHE_HEADERS } from '$lib/server/cache-headers';
+import { db } from '$lib/server/with-timeout';
+import { getPrisma } from '$lib/utils/prisma-util';
 
+export async function load({ setHeaders }) {
+	const categories = await db(
+		getPrisma().skillsCategory.findMany({
+			where: {
+				userId: APP_USER_ID,
+				Skills: { some: { id: { not: undefined } } }
+			},
+			include: {
+				Skills: {
+					include: {
+						logo: true,
+						markdown: true
+					}
+				}
+			}
+		}),
+		'skills.categories'
+	);
 
-export async function load() {
+	setHeaders(PUBLIC_CACHE_HEADERS);
 
-    try {
-
-        const skillsCategory = await prisma.skillsCategory.findMany({
-            where: {
-                userId: APP_USER_ID,
-                Skills: {
-                    some: {
-                        id: {
-                            not: undefined
-                        }
-                    }
-                }
-            },
-            include: {
-                Skills: {
-                    include: {
-                        logo: true,
-                        markdown: true
-                    }
-                }
-            }
-        })
-
-        return {
-            categories: skillsCategory
-        }
-
-    } catch (error) {
-        
-        return {
-            categories: []
-        }
-    }
-
+	return { categories };
 }

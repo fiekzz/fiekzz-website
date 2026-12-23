@@ -6,9 +6,8 @@
 	import FancyCard from '$lib/components/ui/card/fancy-card.svelte';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
 	import Muted from '$lib/components/ui/typography/muted.svelte';
-	import SkillsData, { groupByCategory } from '$lib/data/skills';
+	import SkillsData from '$lib/data/skills';
 	import { href } from '$lib/utils';
-	import { mode } from 'mode-watcher';
 
 	let query = $state('');
 
@@ -18,15 +17,24 @@
 		query = value;
 	}
 
-	// const groups = $derived(groupByCategory(query));
+	const categories = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return data.categories;
+		return data.categories
+			.map((category) => ({
+				...category,
+				Skills: category.Skills.filter((skill) => skill.name.toLowerCase().includes(q))
+			}))
+			.filter((category) => category.Skills.length > 0);
+	});
 </script>
 
 <SearchPage title={SkillsData.title} {onSearch}>
-	{#if data.categories.length === 0}
+	{#if categories.length === 0}
 		<EmptyResult />
 	{:else}
 		<div class="mt-4 flex flex-col gap-14">
-			{#each data.categories as category (category.id)}
+			{#each categories as category (category.id)}
 				<div class="flex flex-col gap-6">
 					<div class="flex flex-row items-center gap-2">
 						<Separator class="w-[50px]" />
