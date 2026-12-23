@@ -254,7 +254,7 @@ pipeline {
 			}
 			steps {
 				// `wrangler deploy` runs wrangler.toml's [build] command
-				// (`prisma generate --no-engine && vite build`) itself, so this
+				// (`svelte-kit sync && prisma generate && vite build`) itself, so this
 				// single command builds and ships. Running it under `infisical run`
 				// is what makes $env/static/private resolve at build time.
 				sh '''
