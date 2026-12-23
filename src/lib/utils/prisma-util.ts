@@ -15,12 +15,10 @@ function createClient() {
 	if (!env.DATABASE_URL) {
 		throw new Error('DATABASE_URL is not set');
 	}
-	return new PrismaClient({
-		adapter: new PrismaPostgresAdapter({
-			connectionString: env.DATABASE_URL,
-			parsers: TEXT_ARRAY_PARSERS
-		})
-	});
+	// `parsers` is read at runtime (merged ahead of the built-ins) but missing from
+	// PrismaPostgresAdapterConfig's types, so pass it via a variable.
+	const config = { connectionString: env.DATABASE_URL, parsers: TEXT_ARRAY_PARSERS };
+	return new PrismaClient({ adapter: new PrismaPostgresAdapter(config) });
 }
 
 let client: PrismaClient | undefined;
