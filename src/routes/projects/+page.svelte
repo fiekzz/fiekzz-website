@@ -108,7 +108,7 @@
 					pressed={it.isSelected}
 					variant="outline"
 					class="flex flex-row items-center gap-2 rounded-lg"
-					on:click={() => toggleSelected(it.slug)}
+					onclick={() => toggleSelected(it.slug)}
 				>
 					{#if it.isSelected}
 						<Icon icon="i-carbon-close" />

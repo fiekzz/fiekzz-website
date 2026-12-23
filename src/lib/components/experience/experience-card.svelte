@@ -45,18 +45,18 @@
 			<CardTitle>{it.name}</CardTitle>
 			<div class="flex flex-row flex-wrap gap-1">
 				{#each badges as badge (badge.icon)}
-					<Tooltip openDelay={300}>
+					<Tooltip delayDuration={300}>
 						<TooltipTrigger>
 							<Badge variant="secondary" class="flex flex-row items-center gap-1">
 								<Icon icon={badge.icon} />
 								{badge.label}
 							</Badge>
-							<TooltipContent>{badge.tooltip}</TooltipContent>
 						</TooltipTrigger>
+						<TooltipContent>{badge.tooltip}</TooltipContent>
 					</Tooltip>
 				{/each}
 			</div>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<Icon icon="i-carbon-calendar" />
@@ -65,14 +65,14 @@
 				</TooltipTrigger>
 				<TooltipContent>Date range</TooltipContent>
 			</Tooltip>
-			<Tooltip openDelay={300}>
+			<Tooltip delayDuration={300}>
 				<TooltipTrigger>
 					<Muted className="flex flex-row items-center gap-2">
 						<Icon icon="i-carbon-time" />
 						<div>{exactDuration}</div>
 					</Muted>
-					<TooltipContent side="bottom">Exact duration</TooltipContent>
 				</TooltipTrigger>
+				<TooltipContent side="bottom">Exact duration</TooltipContent>
 			</Tooltip>
 			<div class="py-2 text-sm text-muted-foreground">{ellipsify(it.shortDescription, 150)}</div>
 			<div class="flex flex-row flex-wrap gap-2">
