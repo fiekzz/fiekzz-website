@@ -17,6 +17,8 @@ Portfolio site built with SvelteKit 5 and deployed to Cloudflare Workers. One co
 - There is no query cache. Successful page loads send `cache-control: public, max-age=60, s-maxage=300, stale-while-revalidate=600` instead (with `ssr = false` this applies to the `__data.json` responses).
 - UI: Tailwind CSS, UnoCSS (Carbon icons), shadcn-svelte style components, `mode-watcher` for dark mode.
 
+The [December 2026 technical write-up](https://outline.fiekzz.com/doc/fiekzzcom-hidayahzai-and-the-content-editor-how-they-work-after-december-2026-BB5dOD1oDE) explains how the sites, the content editor, and the deploy pipeline fit together, and why. It needs an Outline login.
+
 ## Environment variables
 
 | Name | Purpose |
