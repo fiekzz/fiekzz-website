@@ -6,7 +6,10 @@
 // Every secret in Infisical is pushed to the Worker's runtime secrets
 // (`wrangler secret put`) before each deploy, so Infisical is the source of
 // truth - see the "Sync secrets to Cloudflare" stage for why that's a
-// separate step from just running the build under `infisical run`.
+// separate step from just running the build with the secrets in its env.
+//
+// Every secret fetch goes through ci/with-secrets.mjs, which retries the
+// fetch (5 attempts, 5/10/20/30 s apart) but runs the command itself only once.
 // Deploys go to Cloudflare Workers via `wrangler deploy`.
 
 pipeline {
@@ -96,7 +99,12 @@ pipeline {
 						// The root cause lives in Infisical's own server logs (not
 						// reproducible from anything visible on the Jenkins side), so
 						// retrying is the pragmatic mitigation until that's diagnosed.
-						retry(3) {
+						// 3 tries in ~10 s was not enough, so wait longer between tries:
+						// 5 attempts, 5/10/20/30 s apart, the same schedule
+						// ci/with-secrets.mjs uses for every secret fetch.
+						def loginDelays = [5, 10, 20, 30]
+						int loginAttempt = 0
+						retry(loginDelays.size() + 1) {
 							try {
 								// `set +x` first: Jenkins runs `sh -xe`, and without this the
 								// client secret would be echoed into the build log.
@@ -116,8 +124,8 @@ pipeline {
 										# (the identity's own ID is a different value from its Client ID).
 										echo "infisical: client-id length=${#CID} (expect 36), client-secret length=${#CSEC}" >&2
 
-										# Defensive: subsequent `infisical export`/`infisical run` calls
-										# in this pipeline never pass --token, so they rely on the CLI's
+										# Defensive: the `infisical export` calls in ci/with-secrets.mjs
+										# never pass --token, so they rely on the CLI's
 										# on-disk session rather than $INFISICAL_TOKEN. Clear any session
 										# left behind by a previous build on this (shared, static) agent
 										# before logging in fresh, so a half-written or stale one can't
@@ -133,8 +141,11 @@ pipeline {
 									'''
 								).trim()
 							} catch (err) {
-								echo "Infisical login attempt failed, retrying after a short backoff: ${err}"
-								sleep time: 5, unit: 'SECONDS'
+								if (loginAttempt < loginDelays.size()) {
+									echo "Infisical login attempt ${loginAttempt + 1} failed, retrying in ${loginDelays[loginAttempt]} s: ${err}"
+									sleep time: loginDelays[loginAttempt], unit: 'SECONDS'
+								}
+								loginAttempt++
 								throw err
 							}
 						}
@@ -142,21 +153,9 @@ pipeline {
 				}
 
 				// Prove the identity can actually read the project before we build.
-				// Piped straight into grep -c, so no secret ever lands in a file
-				// or in the build log - only the count is printed.
-				sh '''
-					set +x
-					set -eu
-					count=$(infisical export \
-						--projectId="$INFISICAL_PROJECT_ID" \
-						--env="$INFISICAL_ENV_SLUG" \
-						--path="$INFISICAL_SECRET_PATH" \
-						--domain="$INFISICAL_API_URL" \
-						--format=dotenv \
-						| grep -c '^[A-Za-z_][A-Za-z0-9_]*=' || true)
-					echo "Infisical: resolved $count secret(s) from $INFISICAL_ENV_SLUG$INFISICAL_SECRET_PATH"
-					[ "$count" -gt 0 ] || { echo "ERROR: no secrets resolved - check the machine identity's access to this project/environment."; exit 1; }
-				'''
+				// With no command, with-secrets.mjs only fetches and prints the
+				// count, and fails if it is zero. No value reaches a file or the log.
+				sh 'node ci/with-secrets.mjs'
 			}
 		}
 
@@ -173,19 +172,11 @@ pipeline {
 		//
 		//     stage('Format check') { steps { sh 'bun run lint' } }
 
-		// Runs under `infisical run` because env-manager.ts imports from
+		// Runs with the Infisical secrets because env-manager.ts imports from
 		// $env/static/private, which must resolve for svelte-check to load.
 		stage('Type check') {
 			steps {
-				sh '''
-					set -eu
-					infisical run \
-						--projectId="$INFISICAL_PROJECT_ID" \
-						--env="$INFISICAL_ENV_SLUG" \
-						--path="$INFISICAL_SECRET_PATH" \
-						--domain="$INFISICAL_API_URL" \
-						-- bun run check
-				'''
+				sh 'node ci/with-secrets.mjs -- bun run check'
 			}
 		}
 
@@ -195,8 +186,8 @@ pipeline {
 		// compiled into worker.js by the deploy step below, and admin
 		// passwords are seed-script-only - neither needs to sit in the
 		// Worker's runtime env. This stage closes the actual gap it exists
-		// for: `infisical run -- wrangler deploy` only injects Infisical
-		// values as *build-time* env vars, so a new runtime key added in
+		// for: the deploy stage only exposes Infisical values as *build-time*
+		// env vars, so a new runtime key added in
 		// Infisical never reaches the deployed Worker until something
 		// explicitly does `wrangler secret put` for it.
 		//
@@ -220,17 +211,14 @@ pipeline {
 						| grep -o '"name": *"[^"]*"' \
 						| sed -E 's/"name": *"([^"]*)"/\\1/')
 
-					infisical run \
-						--projectId="$INFISICAL_PROJECT_ID" \
-						--env="$INFISICAL_ENV_SLUG" \
-						--path="$INFISICAL_SECRET_PATH" \
-						--domain="$INFISICAL_API_URL" \
-						-- node ci/worker-secrets.mjs > .worker-secrets.json
-					trap 'rm -f .worker-secrets.json' EXIT
+					# Held in a shell variable and piped to wrangler, never written
+					# to a file. printf is a shell builtin, so the values never
+					# appear in a process argument list either.
+					secrets=$(node ci/with-secrets.mjs -- node ci/worker-secrets.mjs)
 
 					added=0
 					refreshed=0
-					for key in $(grep -o '"[A-Za-z_][A-Za-z0-9_]*":' .worker-secrets.json | tr -d '":'); do
+					for key in $(printf '%s' "$secrets" | grep -o '"[A-Za-z_][A-Za-z0-9_]*":' | tr -d '":'); do
 						if printf '%s\\n' "$existing" | grep -qx "$key"; then
 							refreshed=$((refreshed + 1))
 						else
@@ -240,7 +228,7 @@ pipeline {
 					done
 					echo "Sync secrets: $added new, $refreshed refreshed."
 
-					bunx wrangler secret bulk .worker-secrets.json
+					printf '%s' "$secrets" | bunx wrangler secret bulk
 				'''
 			}
 		}
@@ -255,17 +243,9 @@ pipeline {
 			steps {
 				// `wrangler deploy` runs wrangler.toml's [build] command
 				// (`svelte-kit sync && prisma generate && vite build`) itself, so this
-				// single command builds and ships. Running it under `infisical run`
-				// is what makes $env/static/private resolve at build time.
-				sh '''
-					set -eu
-					infisical run \
-						--projectId="$INFISICAL_PROJECT_ID" \
-						--env="$INFISICAL_ENV_SLUG" \
-						--path="$INFISICAL_SECRET_PATH" \
-						--domain="$INFISICAL_API_URL" \
-						-- bunx wrangler deploy
-				'''
+				// single command builds and ships. Running it with the Infisical
+				// secrets is what makes $env/static/private resolve at build time.
+				sh 'node ci/with-secrets.mjs -- bunx wrangler deploy'
 			}
 		}
 	}
