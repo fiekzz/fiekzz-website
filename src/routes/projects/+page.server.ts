@@ -9,7 +9,7 @@ export async function load({ setHeaders }) {
 	const [projects, skills] = await Promise.all([
 		db(
 			prisma.projects.findMany({
-				where: { userId: APP_USER_ID },
+				where: { userId: APP_USER_ID, hiddenAt: null },
 				include: {
 					logo: true,
 					skills: {

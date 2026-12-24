@@ -44,19 +44,24 @@
 	<!-- larger than sm -->
 	<div class="hidden flex-[2] flex-row items-center justify-center gap-2 sm:flex">
 		{#each NavBarData.items as item}
-			<a href={href(item.href)}>
-				<Tooltip>
-					<TooltipTrigger>
-						<Button class="flex flex-row items-center justify-center gap-2" variant="ghost">
+			<Tooltip>
+				<TooltipTrigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							href={href(item.href)}
+							class="flex flex-row items-center justify-center gap-2"
+							variant="ghost"
+						>
 							<Icon icon={item.icon} className="text-xl" />
 							<div class="hidden lg:block">{item.title}</div>
 						</Button>
-					</TooltipTrigger>
-					<TooltipContent side="bottom" class="lg:hidden">
-						{item.title}
-					</TooltipContent>
-				</Tooltip>
-			</a>
+					{/snippet}
+				</TooltipTrigger>
+				<TooltipContent side="bottom" class="lg:hidden">
+					{item.title}
+				</TooltipContent>
+			</Tooltip>
 		{/each}
 	</div>
 	<div class="hidden flex-row items-center justify-end gap-2 sm:flex sm:flex-1">
@@ -74,9 +79,11 @@
 	<div class="flex flex-row items-center justify-center sm:hidden">
 		<Dialog>
 			<DialogTrigger>
-				<Button size="icon" variant="ghost">
-					<Icon className="text-xl" icon="i-carbon-menu" />
-				</Button>
+				{#snippet child({ props })}
+					<Button {...props} size="icon" variant="ghost">
+						<Icon className="text-xl" icon="i-carbon-menu" />
+					</Button>
+				{/snippet}
 			</DialogTrigger>
 			<DialogContent>
 				<div class="flex flex-col gap-2 pt-4">

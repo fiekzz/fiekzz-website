@@ -12,6 +12,7 @@ const items: Array<{
 	{ title: 'Projects', icon: 'i-carbon-cube', href: '/projects' },
 	{ title: 'Experience', icon: 'i-carbon-development', href: '/experience' },
 	{ title: 'Education', icon: 'i-carbon-education', href: '/education' },
+	{ title: 'Blog', icon: 'i-carbon-pen', href: '/blog' },
 	{ title: 'Resume', icon: 'i-carbon-document', href: '/resume' }
 ];
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { title, html }: { title: string; html: Promise<string> } = $props();
+	let { title, html }: { title?: string; html: string | Promise<string> } = $props();
 
 	async function copyText(text: string): Promise<boolean> {
 		try {
@@ -56,7 +56,9 @@
 </script>
 
 <article class="outline-content">
-	<h1>{title}</h1>
+	{#if title}
+		<h1>{title}</h1>
+	{/if}
 	{#await html}
 		<p class="loading">Loading document…</p>
 	{:then resolvedHtml}
