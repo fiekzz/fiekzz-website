@@ -27,6 +27,7 @@ model AppMedia {
   Skills         Skills?        @relation("SkillsLogo")
   SkillsMarkdown Skills?        @relation("SkillsMarkdown")
   SocialLinks    SocialLinks?
+  Posts          Post[]
 }
 
 model AppLinks {
@@ -198,4 +199,34 @@ model User {
   Skills         Skills[]
   SkillsCategory SkillsCategory[]
   SocialLinks    SocialLinks[]
+  Posts          Post[]
+}
+
+// Copied by hand from the editor repo (hidayahzai-content-editor), which owns
+// this table and its migrations. The website only reads it.
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// Public sites show a post only when status = PUBLISHED and publishedAt <= now().
+model Post {
+  id           String     @id @default(uuid())
+  userId       String
+  title        String
+  slug         String
+  summary      String?
+  bodyMarkdown String
+  coverImageId String?
+  tags         String[]   @default([])
+  status       PostStatus @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  User         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  CoverImage   AppMedia?  @relation(fields: [coverImageId], references: [assetID], onDelete: SetNull)
+
+  @@unique([userId, slug])
+  @@index([userId, status, publishedAt])
 }
