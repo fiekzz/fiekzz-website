@@ -4,7 +4,10 @@ declare global {
 	namespace App {
 		// interface Error {}
 		// interface Locals {}
-		// interface PageData {}
+		interface PageData {
+			/** Overrides the site description in the meta tags (set by blog posts). */
+			metaDescription?: string;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}
