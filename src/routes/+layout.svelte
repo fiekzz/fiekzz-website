@@ -5,11 +5,14 @@
 	import '../markdown.css';
 	import { ModeWatcher } from 'mode-watcher';
 	import { TooltipProvider } from '$lib/components/ui/tooltip';
+	import { page } from '$app/state';
 
 	let { children, data } = $props();
 
 	let siteName = $derived(data.siteSettings?.brandName || 'Portfolio');
-	let description = $derived(data.siteSettings?.heroDescription || `${siteName} - portfolio website`);
+	let description = $derived(
+		page.data.metaDescription || data.siteSettings?.heroDescription || `${siteName} - portfolio website`
+	);
 </script>
 
 <svelte:head>
