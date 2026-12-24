@@ -44,7 +44,7 @@ Useful scripts: `npm run check` (svelte-check), `npm run build`, `npm run lint`,
 
 ## Deploy
 
-Deploys run through Jenkins (see `Jenkinsfile`). Secrets live in Infisical and are synced to the Worker's runtime secrets before `wrangler deploy`, which runs the build configured in `wrangler.toml`. Merge shared changes to `main`, then merge `main` into the site branch(es) you want to release.
+Deploys run through Jenkins (see `Jenkinsfile`). Secrets live in Infisical and are synced to the Worker's runtime secrets before `wrangler deploy`, which runs the build configured in `wrangler.toml`. Every Infisical fetch goes through `ci/with-secrets.mjs`, which retries a failed fetch (5 attempts, 5, 10, 20, and 30 seconds apart) but runs the type check or deploy only once, and never writes a secret to disk. Merge shared changes to `main`, then merge `main` into the site branch(es) you want to release.
 
 ### Changing the database connection
 
