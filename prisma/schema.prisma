@@ -114,6 +114,7 @@ model Experience {
   skills           Skills[]   @relation("ExperienceSkills")
 }
 
+// hiddenAt is owned by the editor repo. Public pages show a project only when it is null.
 model Projects {
   id               String     @id @unique @default(uuid())
   color            String?
@@ -127,6 +128,7 @@ model Projects {
   updatedAt        DateTime?  @updatedAt
   userId           String
   outlineDocUrl    String?
+  hiddenAt         DateTime?
   links            AppLinks[]
   logo             AppMedia?  @relation("ProjectLogo", fields: [logoId], references: [assetID])
   User             User       @relation(fields: [userId], references: [id], onDelete: Cascade)

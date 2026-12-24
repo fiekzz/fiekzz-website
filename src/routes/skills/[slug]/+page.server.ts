@@ -26,7 +26,7 @@ export async function load({ params, setHeaders }) {
 		),
 		db(
 			prisma.projects.findMany({
-				where: { userId: APP_USER_ID, skills: { some: { id: skillId } } },
+				where: { userId: APP_USER_ID, hiddenAt: null, skills: { some: { id: skillId } } },
 				include: { skills: { include: { logo: true } }, logo: true }
 			}),
 			'skills.projects'
