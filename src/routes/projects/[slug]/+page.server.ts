@@ -8,7 +8,7 @@ import { getPrisma } from '$lib/utils/prisma-util';
 export async function load({ params, setHeaders }) {
 	const project = await db(
 		getPrisma().projects.findFirst({
-			where: { id: params.slug, userId: APP_USER_ID },
+			where: { id: params.slug, userId: APP_USER_ID, hiddenAt: null },
 			include: {
 				logo: true,
 				skills: { include: { logo: true } },

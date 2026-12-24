@@ -81,3 +81,8 @@ export const getMonthAndYear = (date?: Date) => {
 
 	return `${getMonthName(date.getMonth())} ${date.getFullYear()}`;
 };
+
+// UTC so the server-rendered date and the hydrated one always agree.
+const postDateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+
+export const formatPostDate = (date: Date) => postDateFormat.format(date);
