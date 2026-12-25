@@ -15,7 +15,9 @@ export type PostSummary = {
 	coverUrl: string | null;
 };
 
-export type PostDetail = PostSummary & { html: string; updatedAt: Date };
+export type PostSkill = { id: string; name: string; color: string; logoUrl: string | null };
+
+export type PostDetail = PostSummary & { html: string; updatedAt: Date; skills: PostSkill[] };
 
 const summaryFields = {
 	slug: true,
@@ -38,11 +40,19 @@ const toSummary = (row: SummaryRow): PostSummary => ({
 	coverUrl: row.CoverImage?.mediaURL ?? null
 });
 
-/** This site's live posts, newest first. */
-export async function listLivePosts(now = new Date()): Promise<PostSummary[]> {
+/** This site's live posts, newest first. With a skillId, only those that use that skill. */
+export async function listLivePosts({
+	skillId,
+	now = new Date()
+}: { skillId?: string; now?: Date } = {}): Promise<PostSummary[]> {
 	const rows = await db(
 		getPrisma().post.findMany({
-			where: { userId: APP_USER_ID, status: PostStatus.PUBLISHED },
+			where: {
+				userId: APP_USER_ID,
+				status: PostStatus.PUBLISHED,
+				// `some: { id: undefined }` would drop every post that has no skills.
+				...(skillId !== undefined && { skills: { some: { id: skillId } } })
+			},
 			orderBy: { publishedAt: 'desc' },
 			select: summaryFields
 		}),
@@ -56,10 +66,29 @@ export async function getLivePost(slug: string, now = new Date()): Promise<PostD
 	const row = await db(
 		getPrisma().post.findUnique({
 			where: { userId_slug: { userId: APP_USER_ID, slug } },
-			select: { ...summaryFields, bodyMarkdown: true, updatedAt: true }
+			select: {
+				...summaryFields,
+				bodyMarkdown: true,
+				updatedAt: true,
+				skills: {
+					where: { userId: APP_USER_ID },
+					orderBy: { name: 'asc' },
+					select: { id: true, name: true, color: true, logo: { select: { mediaURL: true } } }
+				}
+			}
 		}),
 		'blog.detail'
 	);
 	if (!row || !isLive(row, now)) return null;
-	return { ...toSummary(row), html: renderMarkdown(row.bodyMarkdown), updatedAt: row.updatedAt };
+	return {
+		...toSummary(row),
+		html: renderMarkdown(row.bodyMarkdown),
+		updatedAt: row.updatedAt,
+		skills: row.skills.map(({ id, name, color, logo }) => ({
+			id,
+			name,
+			color,
+			logoUrl: logo?.mediaURL ?? null
+		}))
+	};
 }
