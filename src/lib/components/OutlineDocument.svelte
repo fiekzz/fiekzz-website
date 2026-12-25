@@ -153,5 +153,9 @@
     .outline-content :global(table) { border-collapse: collapse; width: 100%; }
     .outline-content :global(th), .outline-content :global(td) {
         border: 1px solid hsl(var(--border)); padding: 0.5rem;
+        /* The inherited `anywhere` lets a column shrink to one letter, which
+           splits short words on phones. A table that is still too wide scrolls
+           inside .table-scroll. */
+        overflow-wrap: break-word;
     }
 </style>
