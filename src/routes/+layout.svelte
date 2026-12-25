@@ -1,5 +1,7 @@
 <script lang="ts">
 	import NavBar from '$lib/components/common/nav-bar/nav-bar.svelte';
+	import '@fontsource-variable/inter';
+	import '@fontsource-variable/inter/wght-italic.css';
 	import 'virtual:uno.css';
 	import '../app.css';
 	import '../markdown.css';
