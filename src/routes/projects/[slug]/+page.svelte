@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SkillLogo } from '$lib/components/common/skill-logo';
 	import BasePage from '$lib/components/common/base-page/base-page.svelte';
 	import EmptyResult from '$lib/components/common/empty-result/empty-result.svelte';
 	import FancyBanner from '$lib/components/common/fancy-banner/fancy-banner.svelte';
@@ -46,10 +47,12 @@
 					{#each data.project.skills as skill (skill.id)}
 						<a href={href(`/skills/${skill.id}`)}>
 							<Badge variant="outline" class="flex flex-row items-center justify-center gap-2">
-								<img
+								<SkillLogo
 									class="h-[20px] w-[20px]"
 									src={skill.logo?.mediaURL}
-									alt={skill.name}
+									name={skill.name}
+									color={skill.color}
+									size={20}
 								/>
 								<Muted>{skill.name}</Muted>
 							</Badge>
