@@ -61,28 +61,42 @@
 			class="flex flex-col items-center justify-center gap-4 text-center md:items-start md:text-left"
 		>
 			<div class="h-40 w-40 overflow-hidden">
-				<img src={heroImage} alt="profile" class="h-full w-full object-cover" />
+				<img
+					src={heroImage}
+					alt="profile"
+					width="160"
+					height="160"
+					fetchpriority="high"
+					class="h-full w-full object-cover"
+				/>
 			</div>
 			<H1>{heroName}</H1>
 			<Muted>{data.siteSettings?.heroDescription ?? ''}</Muted>
 			<div class="flex flex-row gap-1">
 				{#each heroLinks as item}
-					<a href={item.href} target="_blank">
-						<Tooltip>
-							<TooltipTrigger>
-								<Button variant="outline" size="icon">
+					<Tooltip>
+						<TooltipTrigger>
+							{#snippet child({ props })}
+								<Button
+									{...props}
+									href={item.href}
+									target="_blank"
+									aria-label={item.label}
+									variant="outline"
+									size="icon"
+								>
 									{#if item.image}
-										<img src={item.image} alt={item.label} class="h-4 w-4 object-contain" />
+										<img src={item.image} alt="" class="h-4 w-4 object-contain" />
 									{:else if item.icon}
 										<Icon icon={item.icon} className="text-lg" />
 									{:else}
 										<Icon icon="i-carbon-link" className="text-lg" />
 									{/if}
 								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">{item.label}</TooltipContent>
-						</Tooltip>
-					</a>
+							{/snippet}
+						</TooltipTrigger>
+						<TooltipContent side="bottom">{item.label}</TooltipContent>
+					</Tooltip>
 				{/each}
 			</div>
 		</div>
@@ -93,7 +107,10 @@
 						<CarouselItem class="flex flex-col items-center justify-center gap-4">
 							<img
 								src={skills.logo?.mediaURL}
-								class="h-[150px] w-[150px]"
+								width="150"
+								height="150"
+								loading="lazy"
+								class="h-[150px] w-[150px] object-contain"
 								alt={skills.name}
 							/>
 							<a href={href(`/skills/${skills.id}`)}>

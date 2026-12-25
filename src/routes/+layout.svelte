@@ -27,6 +27,6 @@
 <TooltipProvider>
 	<div class="flex min-h-screen w-full flex-col overflow-x-hidden">
 		<NavBar siteSettings={data.siteSettings} />
-		<div class="mt-[50px] flex flex-1 flex-col">{@render children()}</div>
+		<main class="mt-[50px] flex flex-1 flex-col">{@render children()}</main>
 	</div>
 </TooltipProvider>
