@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SkillLogo } from '$lib/components/common/skill-logo';
 	import Title from '$lib/components/common/title/title.svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import CarouselContent from '$lib/components/ui/carousel/carousel-content.svelte';
@@ -105,13 +106,13 @@
 				<CarouselContent>
 					{#each data.skills as skills}
 						<CarouselItem class="flex flex-col items-center justify-center gap-4">
-							<img
+							<SkillLogo
 								src={skills.logo?.mediaURL}
-								width="150"
-								height="150"
+								name={skills.name}
+								color={skills.color}
+								size={150}
 								loading="lazy"
 								class="h-[150px] w-[150px] object-contain"
-								alt={skills.name}
 							/>
 							<a href={href(`/skills/${skills.id}`)}>
 								<Button variant="ghost">
