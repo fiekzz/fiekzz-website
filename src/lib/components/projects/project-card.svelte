@@ -116,7 +116,7 @@
 		<Separator />
 		<div class="flex flex-row flex-wrap items-center gap-2">
 			{#each project.skills as skill (skill.slug)}
-				<SkillBadge id={skill.slug} name={skill.name} imageUrl={logoUrl(skill.logo)} />
+				<SkillBadge id={skill.slug} name={skill.name} imageUrl={logoUrl(skill.logo)} color={skill.color} />
 			{/each}
 		</div>
 	</CardContent>
