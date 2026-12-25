@@ -55,31 +55,20 @@ export function computeExactDuration(from: Date, to: Date = new Date()): string 
 	return `${firstTwo[0]} and ${firstTwo[1]}`;
 }
 
-const monthNames = [
-	'January',
-	'February',
-	'March',
-	'April',
-	'May',
-	'June',
-	'July',
-	'August',
-	'September',
-	'October',
-	'November',
-	'December'
-];
-
-export const getMonthName = (index: number): string => {
-	return monthNames[index];
-};
-
 export const href = (url: string) => `${base}${url}`;
+
+// The editor saves dates as midnight in Malaysia. Any earlier time zone, the server's
+// UTC included, would show the month before for a date on the 1st.
+const monthAndYearFormat = new Intl.DateTimeFormat('en-GB', {
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'Asia/Kuala_Lumpur'
+});
 
 export const getMonthAndYear = (date?: Date) => {
 	if (!date) return 'Present';
 
-	return `${getMonthName(date.getMonth())} ${date.getFullYear()}`;
+	return monthAndYearFormat.format(date);
 };
 
 // UTC so the server-rendered date and the hydrated one always agree.
