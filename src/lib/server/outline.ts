@@ -14,6 +14,9 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 		a: ['href', 'name', 'target', 'rel'],
 		img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'decoding']
 	},
+	// Outline marks a Mermaid code block as <pre class="mermaid">; the page draws
+	// it client-side (see $lib/mermaid.ts). Every other class is dropped.
+	allowedClasses: { pre: ['mermaid'] },
 	allowedSchemes: ['http', 'https', 'mailto'],
 	transformTags: {
 		a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' })
