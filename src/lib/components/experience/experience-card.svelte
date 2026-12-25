@@ -77,7 +77,7 @@
 			<div class="py-2 text-sm text-muted-foreground">{ellipsify(it.shortDescription, 150)}</div>
 			<div class="flex flex-row flex-wrap gap-2">
 				{#each it.skills as skill (skill.slug)}
-					<SkillBadge id={skill.slug} name={skill.name} imageUrl={logoUrl(skill.logo)} />
+					<SkillBadge id={skill.slug} name={skill.name} imageUrl={logoUrl(skill.logo)} color={skill.color} />
 				{/each}
 			</div>
 		</div>
