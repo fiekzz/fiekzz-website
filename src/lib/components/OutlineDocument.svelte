@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { renderMermaid } from '$lib/mermaid';
+
 	let { title, html }: { title?: string; html: string | Promise<string> } = $props();
 
 	async function copyText(text: string): Promise<boolean> {
@@ -62,7 +64,7 @@
 	{#await html}
 		<p class="loading">Loading document…</p>
 	{:then resolvedHtml}
-		<div use:addCopyButtons use:wrapTables>
+		<div use:renderMermaid use:addCopyButtons use:wrapTables>
 			{@html resolvedHtml}
 		</div>
 	{:catch e}
@@ -123,6 +125,16 @@
     .outline-content :global(.copy-btn:hover),
     .outline-content :global(.copy-btn:focus-visible) {
         opacity: 1; background: rgba(255, 255, 255, 0.15);
+    }
+    /* Mermaid's SVG shrinks to fit; $lib/mermaid.ts gives it a min-width so a
+       wide diagram scrolls sideways on a phone instead of shrinking its labels
+       past reading size. */
+    .outline-content :global(.mermaid-diagram) {
+        overflow-x: auto; margin: 1.25rem 0; padding: 1rem;
+        border: 1px solid hsl(var(--border)); border-radius: 8px;
+    }
+    .outline-content :global(.mermaid-diagram svg) {
+        display: block; margin: 0 auto; height: auto;
     }
     .outline-content :global(blockquote) {
         border-left: 3px solid hsl(var(--border)); padding-left: 1rem; margin: 1rem 0; color: hsl(var(--muted-foreground));
