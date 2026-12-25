@@ -8,7 +8,7 @@ const XML_ESCAPES: Record<string, string> = {
 	"'": '&apos;'
 };
 
-const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
+export const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
 export type Feed = {
 	title: string;
