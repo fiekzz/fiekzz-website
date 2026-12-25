@@ -11,9 +11,7 @@
 	import Assets from '$lib/data/assets';
 	// import ExperienceData from '$lib/data/experience';
 	// import ProjectsData from '$lib/data/projects';
-	import type { Skill } from '$lib/data/types';
 	import { href } from '$lib/utils';
-	import { mode } from 'mode-watcher';
 
 	// let { data }: { data: { item?: Skill } } = $props();
 
@@ -39,9 +37,9 @@
 						link: `/projects/${it.id}`,
 						logo: it.logo?.mediaURL ?? Assets.Unknown.dark,
 						name: it.name || 'Untitled Project'
-					})
+					});
 				}
-			})
+			});
 
 			data.experiences.forEach((it) => {
 				if (it.skills.find((skill) => skill.id === current.id)) {
@@ -49,9 +47,9 @@
 						link: `/experience/${it.id}`,
 						logo: it.logo?.mediaURL ?? Assets.Unknown.dark,
 						name: it.name || 'Untitled Experience'
-					})
+					});
 				}
-			})
+			});
 
 			// ProjectsData.items.forEach((it) => {
 			// 	if (it.skills.find((skill) => skill.slug === current.slug)) {
@@ -98,6 +96,16 @@
 				{#each related as item}
 					<a href={href(item.link)}>
 						<Badge>{item.name}</Badge>
+					</a>
+				{/each}
+			</div>
+		{/if}
+		{#if data.posts.length > 0}
+			<div class="flex flex-row flex-wrap items-center gap-2 px-4 py-4">
+				<h2 class="text-sm text-muted-foreground">Posts</h2>
+				{#each data.posts as post (post.slug)}
+					<a href={href(`/blog/${post.slug}`)}>
+						<Badge>{post.title}</Badge>
 					</a>
 				{/each}
 			</div>
