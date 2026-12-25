@@ -28,17 +28,24 @@
 	style="--bg : hsl(var(--background) / 0.5)"
 >
 	<div class="sm:flex-1">
-		<a href={href('/')} class="flex flex-row items-center justify-start gap-2 text-2xl">
-			<Tooltip>
-				<TooltipTrigger>
-					<Icon icon={NavBarData.left.icon} />
-				</TooltipTrigger>
-				<TooltipContent side="bottom" class="lg:hidden">
-					{brandName}
-				</TooltipContent>
-			</Tooltip>
-			<H4 className="hidden lg:block">{brandName}</H4>
-		</a>
+		<Tooltip>
+			<TooltipTrigger>
+				{#snippet child({ props })}
+					<a
+						{...props}
+						href={href('/')}
+						aria-label={brandName}
+						class="flex flex-row items-center justify-start gap-2 text-2xl"
+					>
+						<Icon icon={NavBarData.left.icon} />
+						<H4 className="hidden lg:block">{brandName}</H4>
+					</a>
+				{/snippet}
+			</TooltipTrigger>
+			<TooltipContent side="bottom" class="lg:hidden">
+				{brandName}
+			</TooltipContent>
+		</Tooltip>
 	</div>
 
 	<!-- larger than sm -->
@@ -65,7 +72,12 @@
 		{/each}
 	</div>
 	<div class="hidden flex-row items-center justify-end gap-2 sm:flex sm:flex-1">
-		<Button variant="ghost" class="text-xl" onclick={toggleMode}>
+		<Button
+			variant="ghost"
+			class="text-xl"
+			aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+			onclick={toggleMode}
+		>
 			<Icon icon={isDarkMode ? 'i-carbon-moon' : 'i-carbon-sun'} />
 		</Button>
 	</div>
@@ -80,7 +92,7 @@
 		<Dialog>
 			<DialogTrigger>
 				{#snippet child({ props })}
-					<Button {...props} size="icon" variant="ghost">
+					<Button {...props} size="icon" variant="ghost" aria-label="Open menu">
 						<Icon className="text-xl" icon="i-carbon-menu" />
 					</Button>
 				{/snippet}

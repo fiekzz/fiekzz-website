@@ -29,6 +29,8 @@
 		});
 	});
 	let canonical = $derived(`${page.url.origin}${page.url.pathname}`);
+	let documentTitle = $derived(`Blog — ${data.siteSettings?.brandName || page.url.host}`);
+	let siteImage = $derived(data.siteSettings?.AppMedia?.mediaURL);
 
 	const toggleTag = (tag: string) => {
 		selectedTags = selectedTags.includes(tag)
@@ -40,12 +42,16 @@
 <svelte:head>
 	<link rel="canonical" href={canonical} />
 	<meta property="og:type" content="website" />
-	<meta property="og:title" content="Blog" />
+	<meta property="og:title" content={documentTitle} />
 	<meta property="og:url" content={canonical} />
+	<meta name="twitter:card" content="summary" />
+	{#if siteImage}
+		<meta property="og:image" content={siteImage} />
+	{/if}
 </svelte:head>
 
 {#if data.posts.length === 0}
-	<TitledPage title="Blog">
+	<TitledPage title="Blog" {documentTitle}>
 		<div class="flex flex-1 flex-col items-center justify-center gap-2 text-center">
 			<Icon className="text-3xl" icon="i-carbon-pen" />
 			<Large>No posts yet</Large>
@@ -53,7 +59,7 @@
 		</div>
 	</TitledPage>
 {:else}
-	<SearchPage title="Blog" onSearch={(query) => (search = query)}>
+	<SearchPage title="Blog" {documentTitle} onSearch={(query) => (search = query)}>
 		<div class="flex flex-1 flex-col gap-8">
 			{#if tags.length > 0}
 				<div class="flex flex-row flex-wrap gap-2">

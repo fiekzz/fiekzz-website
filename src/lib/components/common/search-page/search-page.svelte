@@ -5,9 +5,15 @@
 
 	let {
 		title = 'Untitled',
+		documentTitle,
 		onSearch,
 		children
-	}: { title: string; onSearch: (value: string) => void; children: Snippet } = $props();
+	}: {
+		title: string;
+		documentTitle?: string;
+		onSearch: (value: string) => void;
+		children: Snippet;
+	} = $props();
 
 	let query = $state('');
 	let mounted = $state(false);
@@ -37,7 +43,7 @@
 	});
 </script>
 
-<TitledPage {title}>
+<TitledPage {title} {documentTitle}>
 	<Input placeholder="Search..." bind:value={query} />
 	{@render children()}
 </TitledPage>
