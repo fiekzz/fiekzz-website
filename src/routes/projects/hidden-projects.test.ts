@@ -27,13 +27,15 @@ const projects: Row[] = [
 const fakePrisma = {
 	projects: {
 		findMany: async ({ where }: { where: Row }) => projects.filter((row) => matches(row, where)),
-		findFirst: async ({ where }: { where: Row }) => projects.find((row) => matches(row, where)) ?? null
+		findFirst: async ({ where }: { where: Row }) =>
+			projects.find((row) => matches(row, where)) ?? null
 	},
 	skills: {
 		findMany: async () => [skill],
 		findFirst: async () => ({ ...skill, markdown: null })
 	},
-	experience: { findMany: async () => [] }
+	experience: { findMany: async () => [] },
+	post: { findMany: async () => [] }
 };
 
 vi.mock('$lib/utils/prisma-util', () => ({ getPrisma: () => fakePrisma }));
@@ -48,7 +50,7 @@ describe('hidden projects stay off the public site', () => {
 		setHeaders = vi.fn();
 	});
 
-	it('/projects lists only this site\'s visible projects', async () => {
+	it("/projects lists only this site's visible projects", async () => {
 		const { load } = await import('./+page.server');
 		const data = await load({ setHeaders } as never);
 		expect(ids(data.projects as Row[])).toEqual(['visible']);
