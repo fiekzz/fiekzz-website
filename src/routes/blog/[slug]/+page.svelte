@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import BasePage from '$lib/components/common/base-page/base-page.svelte';
 	import FancyBanner from '$lib/components/common/fancy-banner/fancy-banner.svelte';
+	import { SkillLogo } from '$lib/components/common/skill-logo';
 	import OutlineDocument from '$lib/components/OutlineDocument.svelte';
 	import Badge from '$lib/components/ui/badge/badge.svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
@@ -56,6 +57,29 @@
 	</FancyBanner>
 	<Separator />
 	<OutlineDocument html={post.html} />
+	{#if post.skills.length > 0}
+		<div class="flex flex-col gap-3 px-6 pb-8">
+			<h2 class="text-[1.4rem] font-semibold">Skills</h2>
+			<div class="flex flex-row flex-wrap gap-2">
+				{#each post.skills as skill (skill.id)}
+					<a href={href(`/skills/${skill.id}`)}>
+						<Badge variant="outline" class="flex flex-row items-center justify-center gap-2">
+							<span aria-hidden="true" class="inline-flex">
+								<SkillLogo
+									class="h-[20px] w-[20px]"
+									src={skill.logoUrl}
+									name={skill.name}
+									color={skill.color}
+									size={20}
+								/>
+							</span>
+							<Muted>{skill.name}</Muted>
+						</Badge>
+					</a>
+				{/each}
+			</div>
+		</div>
+	{/if}
 	<div class="px-6">
 		<a href={href('/blog')}>
 			<Button variant="ghost" class="flex flex-row items-center gap-2">

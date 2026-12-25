@@ -64,6 +64,7 @@ model Skills {
   User             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   experiences      Experience[]    @relation("ExperienceSkills")
   projects         Projects[]      @relation("ProjectSkills")
+  posts            Post[]          @relation("PostSkills")
 }
 
 model Resume {
@@ -228,6 +229,7 @@ model Post {
   updatedAt    DateTime   @updatedAt
   User         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   CoverImage   AppMedia?  @relation(fields: [coverImageId], references: [assetID], onDelete: SetNull)
+  skills       Skills[]   @relation("PostSkills")
 
   @@unique([userId, slug])
   @@index([userId, status, publishedAt])
