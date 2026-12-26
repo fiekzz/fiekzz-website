@@ -37,7 +37,7 @@
 			});
 
 			let contract = contractTypes.find(
-				(type) => type.value.toLowerCase() === it.type.toLowerCase()
+				(type) => type.value.toLowerCase() === it.contract.toLowerCase()
 			)?.label as ContractType;
 
 			let experience: Experience = {
